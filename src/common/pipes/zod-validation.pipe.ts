@@ -12,7 +12,6 @@ export class ZodValidationPipe implements PipeTransform {
         campo: issue.path.join('.'),
         mensagem: issue.message,
       }));
-
       throw new BadRequestException(erros);
     }
     return resultado.data;

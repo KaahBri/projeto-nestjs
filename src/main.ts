@@ -3,7 +3,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
-
+import { MongoExceptionFilter } from './common/filters/mongo-exception.filter.js';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
@@ -11,6 +11,7 @@ async function bootstrap() {
   app.useStaticAssets(join(import.meta.dirname, '..', 'uploads'), {
     prefix: '/uploads/',
   });
+
   // Aula 17: documentação Swagger/OpenAPI, disponível em /docs.
   const config = new DocumentBuilder()
     .setTitle('Backend NestJS - Codificação para Back-End')
@@ -20,6 +21,9 @@ async function bootstrap() {
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);
+
+  // Aula 27: traduz erros do MongoDB/Mongoose em respostas seguras, em toda a aplicação.
+  app.useGlobalFilters(new MongoExceptionFilter());
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();

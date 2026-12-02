@@ -1,8 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Livro } from './interfaces/livro.interface.js';
-
-
 @Injectable()
+
 export class LivrosService {
   // Aula 10: acervo simulado em memória.
   // Atividade Prática "O Bibliotecário Automatizado".
@@ -18,17 +17,16 @@ export class LivrosService {
       titulo: 'O Cortiço',
       autor: 'Aluísio Azevedo',
     },
-    {
-        id:4,
-        titulo: 'Não sei oque fazer atualmente',
-        autor:'Vida'
-    },
   ];
-
+  
+  //assinatura
+  // nome do método: findOne
+  // parâmetro: id do tipo number
+  // tipo do retorno: Livro
   findOne(id: number): Livro {
     const livro = this.livros.find((l) => l.id === id);
     if (!livro) {
-      throw new NotFoundException(`Livro com ID ${id} não localizado em nosso acervo`,);
+      throw new NotFoundException( `Livro com ID ${id} nao localizado em nosso acervo`, );
     }
     return livro;
   }

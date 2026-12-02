@@ -3,7 +3,6 @@ import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { colaboradorSchema } from './schemas/colaborador.schema.js';
 import type { CreateColaboradorDto } from './schemas/colaborador.schema.js';
 
-
 @Controller('colaboradores')
 export class ColaboradoresController {
   // POST /colaboradores

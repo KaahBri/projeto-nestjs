@@ -2,6 +2,16 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import type { Connection } from 'mongoose';
+import { Produto, ProdutoSchema } from './produtos/schemas/produto.schema.js';
+import {
+  Categoria,
+  CategoriaSchema,
+} from './categorias/schemas/categoria.schema.js';
+import { CategoriasController } from './categorias/categorias.controller.js';
+import { CategoriasService } from './categorias/categorias.service.js';
+import { Usuario, UsuarioSchema } from './usuarios/schemas/usuario.schema.js';
+import { UsuariosController } from './usuarios/usuarios.controller.js';
+import { UsuariosService } from './usuarios/usuarios.service.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ConvidadosController } from './convidados/convidados.controller.js';
@@ -15,7 +25,6 @@ import { LoggerMiddleware } from './logger/logger.middleware.js';
 import { ProdutosController } from './produtos/produtos.controller.js';
 import { ProdutosService } from './produtos/produtos.service.js';
 import { ColaboradoresController } from './colaboradores/colaboradores.controller.js';
-import { Produto, ProdutoSchema } from './produtos/schemas/produto.schema.js';
 
 @Module({
   imports: [
@@ -28,7 +37,6 @@ import { Produto, ProdutoSchema } from './produtos/schemas/produto.schema.js';
       useFactory: (configService: ConfigService) => ({
         uri: configService.get<string>('DATABASE_URL'),
         // Sem isto, cada tentativa espera até 30 s.
-
         serverSelectionTimeoutMS: 3000,
         // O Nest usa createConnection(): os eventos NÃO
         // disparam em mongoose.connection (a global).
@@ -47,10 +55,14 @@ import { Produto, ProdutoSchema } from './produtos/schemas/produto.schema.js';
       }),
       inject: [ConfigService],
     }),
-
-    // ... imports anteriores (ConfigModule, forRootAsync) ...
     // Aula 20: registra o Schema/Model de Produto.
-    MongooseModule.forFeature([{ name: Produto.name, schema: ProdutoSchema }]),
+    MongooseModule.forFeature([
+      { name: Produto.name, schema: ProdutoSchema },
+      // Aula 25: Model da Categoria (referenciada pelo Produto).
+      { name: Categoria.name, schema: CategoriaSchema },
+      // Aula 26: Model do Usuário (com o hook pre-save).
+      { name: Usuario.name, schema: UsuarioSchema },
+    ]),
   ],
   controllers: [
     AppController,
@@ -60,10 +72,18 @@ import { Produto, ProdutoSchema } from './produtos/schemas/produto.schema.js';
     SegurancaController,
     AdminController,
     ProdutosController,
-
     ColaboradoresController,
+    CategoriasController,
+    UsuariosController,
   ],
-  providers: [AppService, ConvidadosService, LivrosService, ProdutosService],
+  providers: [
+    AppService,
+    ConvidadosService,
+    LivrosService,
+    ProdutosService,
+    CategoriasService,
+    UsuariosService,
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

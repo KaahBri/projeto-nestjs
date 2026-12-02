@@ -10,8 +10,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png'];
-
-
 @Controller('media')
 export class MediaController {
   @Post('upload')
@@ -42,3 +40,4 @@ export class MediaController {
     return { filename: file.filename, size: file.size };
   }
 }
+

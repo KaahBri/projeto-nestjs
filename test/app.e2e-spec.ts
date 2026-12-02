@@ -18,9 +18,9 @@ describe('AppController (e2e)', () => {
 
   it('/api (GET)', () => {
     return request(app.getHttpServer())
-      .get('/')
+      .get('/api')
       .expect(200)
-      .expect('Servidor Nest.js Ativo');
+      .expect('Servidor Nest.js Ativo.');
   });
 
   afterEach(async () => {

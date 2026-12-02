@@ -1,7 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ColaboradoresController } from './colaboradores.controller.js';
-
-
 describe('ColaboradoresController', () => {
   let controller: ColaboradoresController;
   beforeEach(async () => {
@@ -13,7 +11,6 @@ describe('ColaboradoresController', () => {
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
-
   it('create deve confirmar o cadastro', () => {
     const resultado = controller.create({
       nome: 'Ana Souza',

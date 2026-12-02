@@ -10,19 +10,25 @@ import {
   Post,
 } from '@nestjs/common';
 import { ConvidadosService } from './convidados.service.js';
-import { CreateConvidadoDto } from './dto/convidado.dto.js';
+import { CreateConvidadoDto } from './dto/create-convidado.dto.js';
 import { UpdateConvidadoDto } from './dto/update-convidado.dto.js';
-
 
 @Controller('convidados')
 export class ConvidadosController {
   constructor(private readonly convidadosService: ConvidadosService) {}
-  
+
   // GET /convidados
   @Get()
   listarTodos() {
     return this.convidadosService.findAll();
   }
+
+  // GET /convidados/:id
+  @Get(':id')
+  listarUm( @Param('id') id: string) {
+    return this.convidadosService.findOne(+id);
+  }
+
   // POST /convidados
   @Post()
   criar(@Body() createConvidadoDto: CreateConvidadoDto) {
@@ -33,6 +39,7 @@ export class ConvidadosController {
       dados: convidado,
     };
   }
+
   // PATCH /convidados/:id - altera apenas a idade do convidado indicado.
   @Patch(':id')
   atualizarIdade(
@@ -42,6 +49,7 @@ export class ConvidadosController {
     console.log(`Atualizando idade do convidado com ID: ${id}`);
     return this.convidadosService.updateIdade(+id, updateConvidadoDto);
   }
+  
   // DELETE /convidados/:id
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)

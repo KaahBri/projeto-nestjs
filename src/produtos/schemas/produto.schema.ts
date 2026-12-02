@@ -1,4 +1,6 @@
+import * as mongoose from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Categoria } from '../../categorias/schemas/categoria.schema.js';
 
 // Aula 20: Atividade Prática "Modelagem de Inventário
 // Industrial". Contrato do Produto gravado no MongoDB.
@@ -10,11 +12,14 @@ export class Produto {
   nome: string;
   @Prop({ required: true, min: 0 })
   preco: number;
+  // Aula 25: antes um texto fixo (enum); agora uma referência
+  // (ObjectId) a um documento da coleção Categoria.
   @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: Categoria.name,
     required: true,
-    enum: ['Eletrônicos', 'Ferramentas', 'EPI'],
   })
-  categoria: string;
+  categoria: Categoria;
   @Prop({ default: 0, min: 0 })
   estoque: number;
   @Prop({ default: true })

@@ -2,6 +2,7 @@ import { Controller, Get, Headers, Res } from '@nestjs/common';
 import type { Response } from 'express';
 
 const CHAVE_API_ESPERADA = 'SENAI-2026';
+
 @Controller()
 export class SegurancaController {
   // GET /secreto
@@ -12,8 +13,8 @@ export class SegurancaController {
         mensagem: 'Acesso negado: chave de API inválida ou ausente.',
       });
       return;
-    }
+    } 
     res.setHeader('x-auth-status', 'verificado');
-    res.status(200).json({ mensagem: 'Conteúdo Secreto. super secreto! muito secreto! ultra secreto! psiu psiu! estão falando de você aqui ó!' });
+    res.status(200).json({ mensagem: 'Conteúdo Secreto' });
   }
 }

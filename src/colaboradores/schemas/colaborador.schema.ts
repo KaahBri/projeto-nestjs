@@ -1,6 +1,6 @@
 import { z } from 'zod';
-// Aula 16: Atividade Prática - "O Validador de RH".
 
+// Aula 16: Atividade Prática - "O Validador de RH".
 export const colaboradorSchema = z.object({
   nome: z.string().min(3, "O campo 'nome' deve ter no mínimo 3 letras"),
   email: z.email("O campo 'email' deve ter um formato válido"),

@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Response } from 'express';
-import {SegurancaController} from './seguranca.controller.js';
+import { SegurancaController } from './seguranca.controller.js';
 
 // Mock do Response: cada método devolve o próprio objeto,
 // para permitir o encadeamento res.status(...).json(...).
@@ -11,6 +11,7 @@ function criarResponseMock() {
   res.setHeader = vi.fn().mockReturnValue(res);
   return res;
 }
+
 describe('SegurancaController', () => {
   let controller: SegurancaController;
   beforeEach(async () => {
@@ -19,22 +20,25 @@ describe('SegurancaController', () => {
     }).compile();
     controller = module.get<SegurancaController>(SegurancaController);
   });
+
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
+
   it('deve retornar 403 quando a chave está ausente', () => {
     const res = criarResponseMock();
     controller.acessarSecreto(undefined as unknown as string, res);
     expect(res.status).toHaveBeenCalledWith(403);
     expect(res.setHeader).not.toHaveBeenCalled();
   });
+
   it('deve retornar 403 quando a chave está incorreta', () => {
     const res = criarResponseMock();
     controller.acessarSecreto('chave-errada', res);
     expect(res.status).toHaveBeenCalledWith(403);
     expect(res.setHeader).not.toHaveBeenCalled();
   });
-
+  
   it('deve retornar 200 e o header x-auth-status com a chave correta', () => {
     const res = criarResponseMock();
     controller.acessarSecreto('SENAI-2026', res);
