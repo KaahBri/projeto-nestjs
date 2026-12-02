@@ -9,6 +9,7 @@ import { vi } from 'vitest';
 import * as bcrypt from 'bcrypt';
 import { UsuariosService } from './usuarios.service.js';
 import { Usuario } from './schemas/usuario.schema.js';
+
 describe('UsuariosService', () => {
   let service: UsuariosService;
   // Model falso: os testes não precisam do MongoDB.
@@ -43,6 +44,7 @@ describe('UsuariosService', () => {
     }).compile();
     service = module.get<UsuariosService>(UsuariosService);
   });
+
   it('should be defined', () => {
     expect(service).toBeDefined();
   });
@@ -78,6 +80,7 @@ describe('UsuariosService', () => {
   describe('update', () => {
     it('deve usar save() (para disparar o hook), não findByIdAndUpdate', async () => {
       const save = vi.fn().mockResolvedValue(undefined);
+
       const doc = { nome: 'Velho', save };
       // 1a chamada: findById() puro; 2a: findOne() com select.
       usuarioModel.findById
@@ -101,6 +104,7 @@ describe('UsuariosService', () => {
         .mockReturnValueOnce(Promise.resolve(doc))
         .mockReturnValueOnce(comSelect({}));
       await service.update(ID, { nome: 'B' });
+
       expect(doc.email).toBe('a@a.com');
       expect(doc.senha).toBe('hash');
     });
@@ -133,6 +137,40 @@ describe('UsuariosService', () => {
       await expect(
         service.update(ID, { email: 'repetido@a.com' }),
       ).rejects.toBe(bruto);
+    });
+  });
+  describe('validarCredenciais (Aula 30)', () => {
+    it('devolve o usuário quando e-mail e senha conferem', async () => {
+      const hash = await bcrypt.hash('senai123', 4);
+
+      const doc = {
+        _id: ID,
+        email: 'a@a.com',
+        senha: hash,
+      };
+      usuarioModel.findOne.mockResolvedValue(doc);
+      await expect(
+        service.validarCredenciais('a@a.com', 'senai123'),
+      ).resolves.toBe(doc);
+    });
+    it('devolve null com a senha errada', async () => {
+      const hash = await bcrypt.hash('senai123', 4);
+      usuarioModel.findOne.mockResolvedValue({
+        senha: hash,
+      });
+      await expect(
+        service.validarCredenciais('a@a.com', 'errada'),
+      ).resolves.toBeNull();
+    });
+    it('devolve null com e-mail inexistente ou corpo inválido', async () => {
+      usuarioModel.findOne.mockResolvedValue(null);
+
+      await expect(
+        service.validarCredenciais('x@x.com', 'qualquer'),
+      ).resolves.toBeNull();
+      await expect(
+        service.validarCredenciais(undefined as never, undefined as never),
+      ).resolves.toBeNull();
     });
   });
   describe('validar (Aula 29)', () => {

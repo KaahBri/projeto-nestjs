@@ -5,12 +5,12 @@ import * as bcrypt from 'bcrypt';
 import { CreateUsuarioDto } from './dto/create-usuario.dto.js';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto.js';
 import { Usuario } from './schemas/usuario.schema.js';
+import type { UsuarioDocument } from './schemas/usuario.schema.js';
 
 // Hash bcrypt (custo 10) de uma senha qualquer: usado só para
 // igualar o tempo de resposta quando o e-mail não existe.
 const HASH_FALSO =
   '$2b$10$KcdZ7uDvIXunCKX0M0AxLew9yWGGdFaBxsxAAk0mDF37g76BBHME6';
-
 // Aula 27: os erros do banco (E11000, CastError...) sobem
 // intactos até o MongoExceptionFilter global.
 @Injectable()
@@ -32,6 +32,7 @@ export class UsuariosService {
   findAll() {
     return this.usuarioModel.find().select('-senha -__v').exec();
   }
+
   async findOne(id: string) {
     const usuario = await this.usuarioModel.findById(id).select('-senha -__v');
     if (!usuario) {
@@ -46,6 +47,7 @@ export class UsuariosService {
     if (!usuario) {
       throw new NotFoundException(`Usuário com ID ${id} não encontrado`);
     }
+
     // Só os campos editáveis (o isModified decide a senha).
     if (dto.nome !== undefined) usuario.nome = dto.nome;
     if (dto.email !== undefined) usuario.email = dto.email;
@@ -53,15 +55,16 @@ export class UsuariosService {
     await usuario.save();
     return this.findOne(id);
   }
-  
-  // Aula 29: Verificação Extra. Compara a senha digitada com
-  // o hash do banco usando bcrypt.compare() (nunca
-  // "descriptografa"). E-mail inexistente responde IGUAL a
-  // senha errada, para não revelar quais e-mails existem.
-  async validar(email: string, senha: string): Promise<string> {
+  // Aula 30: a conferência de e-mail e senha foi extraída
+  // para cá, para ser reaproveitada pelo login (AuthService).
+  // Devolve o usuário se as credenciais conferem, ou null.
+  async validarCredenciais(
+    email: string,
+    senha: string,
+  ): Promise<UsuarioDocument | null> {
     // Corpo sem e-mail ou senha (ou de outro tipo): recusa.
     if (typeof email !== 'string' || typeof senha !== 'string') {
-      return 'Senha Incorreta';
+      return null;
     }
     // Aqui o hash é necessário: não usamos select('-senha').
     const usuario = await this.usuarioModel.findOne({
@@ -72,6 +75,13 @@ export class UsuariosService {
     // e-mail existe.
     const hash = usuario ? usuario.senha : HASH_FALSO;
     const senhaValida = await bcrypt.compare(senha, hash);
-    return usuario && senhaValida ? 'Acesso Permitido' : 'Senha Incorreta';
+    return usuario && senhaValida ? usuario : null;
+  }
+
+  // Aula 29: Verificação Extra. Agora é só uma casca sobre o
+  // validarCredenciais(); o comportamento público não mudou.
+  async validar(email: string, senha: string): Promise<string> {
+    const usuario = await this.validarCredenciais(email, senha);
+    return usuario ? 'Acesso Permitido' : 'Senha Incorreta';
   }
 }
