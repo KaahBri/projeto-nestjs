@@ -70,7 +70,11 @@ describe('JwtAuthGuard (HTTP real)', () => {
     const res = await chamar(token);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      ola: { userId: 'abc', email: 'a@a.com' },
+      ola: {
+        userId: 'abc',
+        email: 'a@a.com',
+        roles: [],
+      },
     });
   });
   it('token com 1 letra alterada responde 401', async () => {

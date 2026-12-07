@@ -2,6 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { ProdutosController } from './produtos.controller.js';
 import { ProdutosService } from './produtos.service.js';
+import { ROLES_KEY } from '../auth/roles.decorator.js';
+
 describe('ProdutosController', () => {
   let controller: ProdutosController;
   // Service falso: o controller é testado sem o Mongoose.
@@ -27,6 +29,31 @@ describe('ProdutosController', () => {
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
+
+  // Cole ANTES do teste "buscarPorId deve devolver o produto"
+  // E acrescente no topo, com os outros imports:
+
+  it('DELETE exige o perfil admin e o RolesGuard (Aula 32)', () => {
+    const roles = Reflect.getMetadata(
+      ROLES_KEY,
+      ProdutosController.prototype.remover,
+    );
+    expect(roles).toEqual(['admin']);
+    const guards = Reflect.getMetadata(
+      '__guards__',
+      ProdutosController.prototype.remover,
+    );
+
+    expect(guards?.map((g: { name: string }) => g.name)).toEqual([
+      'RolesGuard',
+    ]);
+  });
+  it('só o DELETE é restrito: findAll não tem @Roles', () => {
+    expect(
+      Reflect.getMetadata(ROLES_KEY, ProdutosController.prototype.findAll),
+    ).toBeUndefined();
+  });
+
   it('buscarPorId deve devolver o produto', async () => {
     produtosService.findOne.mockResolvedValue({
       nome: 'Mouse',

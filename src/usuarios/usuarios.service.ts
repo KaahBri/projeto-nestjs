@@ -6,7 +6,6 @@ import { CreateUsuarioDto } from './dto/create-usuario.dto.js';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto.js';
 import { Usuario } from './schemas/usuario.schema.js';
 import type { UsuarioDocument } from './schemas/usuario.schema.js';
-
 // Hash bcrypt (custo 10) de uma senha qualquer: usado só para
 // igualar o tempo de resposta quando o e-mail não existe.
 const HASH_FALSO =
@@ -20,8 +19,16 @@ export class UsuariosService {
     private readonly usuarioModel: Model<Usuario>,
   ) {}
   async create(dto: CreateUsuarioDto) {
+    // Aula 32: copia SÓ os campos permitidos. O TypeScript não
+    // filtra o corpo em runtime: sem isto, quem enviasse
+    // {"roles":["admin"]} no cadastro viraria admin.
+    const { nome, email, senha } = dto;
     // create() usa save() por baixo: o hook roda.
-    await this.usuarioModel.create(dto);
+    await this.usuarioModel.create({
+      nome,
+      email,
+      senha,
+    });
     // Devolve sem a senha (nem o hash).
     return this.usuarioModel
       .findOne({
@@ -29,12 +36,33 @@ export class UsuariosService {
       })
       .select('-senha -__v');
   }
-  findAll() {
-    return this.usuarioModel.find().select('-senha -__v').exec();
-  }
 
+  // Aula 33: dados para validar um Refresh Token. O hash fica
+  // fora das consultas normais; aqui pedimos de propósito.
+  buscarParaRefresh(id: string) {
+    return this.usuarioModel.findById(id).select('+refreshTokenHash').exec();
+  }
+  // Aula 33: guarda o hash do Refresh Token (login).
+  async salvarRefreshTokenHash(id: string, hash: string) {
+    await this.usuarioModel.updateOne(
+      { _id: id },
+      { $set: { refreshTokenHash: hash } },
+    );
+  }
+  // Aula 33: logout global. Sem hash, nenhum token vale.
+
+  async limparRefreshTokenHash(id: string) {
+    await this.usuarioModel.updateOne(
+      { _id: id },
+      { $unset: { refreshTokenHash: '' } },
+    );
+  }
+  findAll() {
+    return this.usuarioModel.find().select('-senha-__v').exec();
+  }
   async findOne(id: string) {
-    const usuario = await this.usuarioModel.findById(id).select('-senha -__v');
+    const usuario = await this.usuarioModel.findById(id).select('-senha-__v');
+
     if (!usuario) {
       throw new NotFoundException(`Usuário com ID ${id} não encontrado`);
     }
@@ -47,11 +75,11 @@ export class UsuariosService {
     if (!usuario) {
       throw new NotFoundException(`Usuário com ID ${id} não encontrado`);
     }
-
     // Só os campos editáveis (o isModified decide a senha).
     if (dto.nome !== undefined) usuario.nome = dto.nome;
     if (dto.email !== undefined) usuario.email = dto.email;
     if (dto.senha !== undefined) usuario.senha = dto.senha;
+
     await usuario.save();
     return this.findOne(id);
   }
@@ -77,11 +105,14 @@ export class UsuariosService {
     const senhaValida = await bcrypt.compare(senha, hash);
     return usuario && senhaValida ? usuario : null;
   }
-
   // Aula 29: Verificação Extra. Agora é só uma casca sobre o
   // validarCredenciais(); o comportamento público não mudou.
   async validar(email: string, senha: string): Promise<string> {
-    const usuario = await this.validarCredenciais(email, senha);
+    const usuario = await this.validarCredenciais(
+      email,
+
+      senha,
+    );
     return usuario ? 'Acesso Permitido' : 'Senha Incorreta';
   }
 }
