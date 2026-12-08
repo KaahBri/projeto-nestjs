@@ -1,6 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { loginRateLimit } from './common/rate-limit.js';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import type { Connection } from 'mongoose';
@@ -9,8 +10,8 @@ import {
   Categoria,
   CategoriaSchema,
 } from './categorias/schemas/categoria.schema.js';
-import { CategoriasController } from './categorias/categorias.controller.js';
 
+import { CategoriasController } from './categorias/categorias.controller.js';
 import { CategoriasService } from './categorias/categorias.service.js';
 import { Usuario, UsuarioSchema } from './usuarios/schemas/usuario.schema.js';
 import { UsuariosController } from './usuarios/usuarios.controller.js';
@@ -29,8 +30,8 @@ import { MediaController } from './media/media.controller.js';
 import { SegurancaController } from './seguranca/seguranca.controller.js';
 import { AdminController } from './admin/admin.controller.js';
 import { LoggerMiddleware } from './logger/logger.middleware.js';
-import { ProdutosController } from './produtos/produtos.controller.js';
 
+import { ProdutosController } from './produtos/produtos.controller.js';
 import { ProdutosService } from './produtos/produtos.service.js';
 import { ColaboradoresController } from './colaboradores/colaboradores.controller.js';
 @Module({
@@ -64,8 +65,8 @@ import { ColaboradoresController } from './colaboradores/colaboradores.controlle
     }),
     // Aula 30: assina os tokens JWT. A chave vem do .env
     // (nunca no código). Aula 33: o Access Token agora vale 15 min
-    // (JWT_ACCESS_EXPIRES_IN no .env permite trocar).
 
+    // (JWT_ACCESS_EXPIRES_IN no .env permite trocar).
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
@@ -108,8 +109,8 @@ import { ColaboradoresController } from './colaboradores/colaboradores.controlle
     ProdutosService,
     CategoriasService,
     UsuariosService,
-    AuthService,
 
+    AuthService,
     // Aula 31: a estratégia que valida o token JWT.
     JwtStrategy,
     // Aula 33: a estratégia que valida o Refresh Token.
@@ -120,5 +121,7 @@ export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     // Aplicado a todas as rotas da aplicação.
     consumer.apply(LoggerMiddleware).forRoutes('*');
+    // Aula 34: no máximo 10 logins por minuto por IP.
+    consumer.apply(loginRateLimit).forRoutes('auth/login');
   }
 }
